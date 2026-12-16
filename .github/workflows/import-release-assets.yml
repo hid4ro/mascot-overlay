@@ -1,0 +1,62 @@
+name: import-release-assets
+
+# One-off: copy the motion archive and the current APK from the
+# original repository's public releases into this repository's
+# releases, so the app and the portfolio can point here. Manual only.
+
+on:
+  workflow_dispatch:
+    inputs:
+      apk_tag:
+        description: "APK release tag to copy (e.g. v4.0.0)"
+        type: string
+        default: "v4.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Copy motion archive and APK
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SRC: hid4ro/myuchan-mascot
+          APK_TAG: ${{ inputs.apk_tag }}
+        run: |
+          set -euo pipefail
+          [[ "$APK_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          mkdir -p /tmp/m /tmp/a
+          manifest="app/app/src/main/assets/motion_pack.json"
+          sha="$(jq -er '.zipSha256' "$manifest")"
+          url="$(jq -er '.url' "$manifest")"
+          prefix="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/"
+          [[ "$url" == "$prefix"* ]]
+          asset="${url#"$prefix"}"
+          [[ "$asset" =~ ^([[:alnum:]._-]+)/motion-assets-600\.zip$ ]]
+          mtag="${BASH_REMATCH[1]}"
+          if ! gh release view "$mtag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release download "$mtag" --repo "$SRC" --pattern "motion-assets-600.zip" --dir /tmp/m
+            echo "$sha  /tmp/m/motion-assets-600.zip" | sha256sum --check -
+            cp "$manifest" /tmp/m/motion_pack.json
+            gh release create "$mtag" /tmp/m/motion-assets-600.zip /tmp/m/motion_pack.json \
+              --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
+              --title "$mtag（600px素材）" \
+              --notes "600×599の素材72本と範囲取得用のマニフェスト。"
+          fi
+          if ! gh release view "$APK_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            flat="${APK_TAG#v}"; flat="${flat//./}"
+            gh release download "$APK_TAG" --repo "$SRC" --pattern "*_v${flat}.apk" --dir /tmp/a
+            src_apk="$(ls /tmp/a/*_v${flat}.apk | head -1)"
+            cp "$src_apk" "/tmp/mascot_overlay_v${flat}.apk"
+            cp "$src_apk" /tmp/mascot_overlay_latest.apk
+            sha256sum /tmp/mascot_overlay_v${flat}.apk
+            gh release create "$APK_TAG" "/tmp/mascot_overlay_v${flat}.apk" /tmp/mascot_overlay_latest.apk \
+              --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+              --title "$APK_TAG" --notes "常駐マスコット $APK_TAG"
+          fi
