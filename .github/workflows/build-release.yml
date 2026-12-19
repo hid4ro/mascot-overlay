@@ -326,6 +326,9 @@ jobs:
           name: mascot-overlay-signed
           path: app/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+          # The publish job downloads this within the same run. Releases keep
+          # the APK; do not hold a copy for 90 days (artifact storage quota).
+          retention-days: 1
 
 
   publish-apk:
