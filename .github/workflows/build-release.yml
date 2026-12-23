@@ -1,0 +1,374 @@
+name: build-release
+
+# Stage-2 trial (sub 1976): real drawable assets + permanent debug keystore,
+# producing an APK that can be installed over the current app on the device.
+# Manual trigger only.
+# - Real assets (72 files) are distributed as a release asset. The app's
+#   motion manifest points at the same archive that this build verifies.
+# - The permanent debug.keystore is stored in the Actions secret
+#   DEBUG_KEYSTORE_BASE64 and restored to ~/.android/debug.keystore so that
+#   AGP's default debug signing uses the permanent key.
+# - The signing certificate fingerprint is asserted twice (after the
+#   keystore restore and again on the built APK): any mismatch fails the
+#   job. A standard debug keystore has the same DN and file size as the
+#   permanent key, so only the fingerprint can tell them apart.
+# - Round 2 (sub 1976): runs #1 and #2 proved that AGP's built-in debug
+#   signing does NOT use the keystore restored to
+#   $HOME/.android/debug.keystore on the GitHub-hosted runner (each run
+#   signed with a different auto-generated debug key, while the restore
+#   assert verified the restored file itself). The repo defines no
+#   signingConfigs anywhere, and local builds never use Gradle
+#   (build-manual.sh signs with apksigner and the repo-root
+#   debug.keystore). So this workflow passes the restored keystore path
+#   to Gradle explicitly (GITHUB_ENV + -D system property) and a CI-only
+#   init script points the debug signing config at it. The init script
+#   also prints the default storeFile AGP had chosen, so the build log
+#   shows where AGP was looking.
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_600_assets:
+        description: "600pxの素材を作って公開する（APKは作らない）"
+        type: boolean
+        default: false
+      repack_from_commit:
+        description: "既存600pxパックのマニフェストを持つコミットSHA（指定時はそのパックを補正）"
+        type: string
+        required: false
+      publish_apk:
+        description: "署名の一致を確認したAPKをアプリのリリースに公開する"
+        type: boolean
+        default: false
+
+jobs:
+  # Downscale the assets-ci masters and publish a verified stored ZIP
+  # and matching range manifest for the next app release.
+  publish-600-assets:
+    if: ${{ inputs.publish_600_assets }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Make and publish the 600px assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPACK_FROM_COMMIT: ${{ inputs.repack_from_commit }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/src /tmp/in /tmp/out
+          prefix="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download"
+          manifest="app/app/src/main/assets/motion_pack.json"
+          tag="motion-assets-600-run-${GITHUB_RUN_ID}"
+          python3 -m pip install --quiet "pillow==13.0.0" "numpy==2.3.5"
+          python3 -m unittest tools.test_motion_pack
+          if [[ -n "$REPACK_FROM_COMMIT" ]]; then
+            [[ "$REPACK_FROM_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+            git fetch --no-tags --depth=1 origin "$REPACK_FROM_COMMIT"
+            git show "FETCH_HEAD:$manifest" > /tmp/source-manifest.json
+            old_url="$(jq -er '.url' /tmp/source-manifest.json)"
+            output_url="$(jq -er '.url' "$manifest")"
+            pattern='^([[:alnum:]._-]+)/motion-assets-600\.zip$'
+            [[ "$old_url" == "$prefix/"* && "${old_url#"$prefix/"}" =~ $pattern ]]
+            old_tag="${BASH_REMATCH[1]}"
+            [[ "$output_url" == "$prefix/"* && "${output_url#"$prefix/"}" =~ $pattern ]]
+            tag="${BASH_REMATCH[1]}"
+            [[ "$old_tag" != "$tag" ]]
+            gh release download "$old_tag" --repo "$GITHUB_REPOSITORY" \
+              --pattern "motion-assets-600.zip" --dir /tmp/src
+            python3 -m tools.motion_pack repack /tmp/src/motion-assets-600.zip \
+              /tmp/motion-assets-600.zip /tmp/motion_pack.json "$output_url" \
+              --manifest /tmp/source-manifest.json
+            cmp "$manifest" /tmp/motion_pack.json
+          else
+            gh release download assets-ci --repo "$GITHUB_REPOSITORY" \
+              --pattern "drawable-nodpi-assets.zip" --dir /tmp/src
+            echo "495c3a6e74c4044cda41fd8d39453cfc1348ea77de84e8859df2910f67b2de72  /tmp/src/drawable-nodpi-assets.zip" | sha256sum --check -
+            unzip -q /tmp/src/drawable-nodpi-assets.zip -d /tmp/in
+            python3 -m tools.resize_motion_assets /tmp/in /tmp/out
+            python3 -m tools.motion_pack build /tmp/out /tmp/motion-assets-600.zip /tmp/motion_pack.json \
+              "$prefix/$tag/motion-assets-600.zip"
+          fi
+          gh release create "$tag" /tmp/motion-assets-600.zip /tmp/motion_pack.json \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "$tag（600px素材）" \
+            --notes "600×599の素材72本と範囲取得用のマニフェスト。追加モーション60本の描画範囲を検証済み。"
+
+  build-release:
+    if: ${{ !inputs.publish_600_assets }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Download and verify drawable assets from the motion manifest
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # sub 3642: the motion archive is served from the public
+          # repository so the app keeps working when this one is private.
+          MOTION_ASSET_REPO: hid4ro/mascot-overlay
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/ci-assets
+          manifest="app/app/src/main/assets/motion_pack.json"
+          url="$(jq -er '.url' "$manifest")"
+          prefix="$GITHUB_SERVER_URL/$MOTION_ASSET_REPO/releases/download/"
+          if [[ "$url" != "$prefix"* ]]; then
+            echo "ERROR: motion archive must be a release asset of $MOTION_ASSET_REPO." >&2
+            exit 1
+          fi
+          asset="${url#"$prefix"}"
+          if [[ ! "$asset" =~ ^([[:alnum:]._-]+)/([[:alnum:]._-]+\.zip)$ ]]; then
+            echo "ERROR: invalid release tag or ZIP filename in motion manifest." >&2
+            exit 1
+          fi
+          tag="${BASH_REMATCH[1]}"
+          archive="${BASH_REMATCH[2]}"
+          gh release download "$tag" --repo "$MOTION_ASSET_REPO" \
+            --pattern "$archive" --dir /tmp/ci-assets
+          python3 -m pip install --quiet "pillow==13.0.0" "numpy==2.3.5"
+          python3 -m tools.motion_pack verify "/tmp/ci-assets/$archive"
+          dir="app/app/src/main/res/drawable-nodpi"
+          mkdir -p "$dir"
+          unzip -o "/tmp/ci-assets/$archive" -d "$dir"
+          test "$(ls "$dir" | wc -l)" -eq 72
+
+      - name: Keep core drawables and replace motion pack resources
+        shell: bash
+        run: |
+          python3 - <<'PYTHON'
+          import base64
+          import json
+          from pathlib import Path
+
+          src = Path("app/app/src/main")
+          directory = src / "res/drawable-nodpi"
+          manifest = json.loads((src / "assets/motion_pack.json").read_text())
+          dummy = base64.b64decode(
+              "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+          )
+          core = {
+              "mascot_still.png", "anim_idle_main.webp", "anim_drag_grab.webp",
+              "anim_drag_move.webp", "anim_drag_release.webp",
+              "anim_drag_release_tuck2_pre.webp", "anim_drag_release_tail7_pre.webp",
+              "anim_drag_release_tuck2.webp", "anim_drag_release_tail7.webp",
+              "anim_drag_release_flail6.webp", "anim_drag_release_take5_pre.webp",
+              "anim_drag_release_jump4_pre.webp",
+          }
+          pack = {entry["file"] for entry in manifest["files"]}
+          assert len(pack) == len(manifest["files"]) == 60 and not core & pack
+          assert {file.name for file in directory.iterdir()} == core | pack
+          for name in core:
+              with (directory / name).open("rb") as source:
+                  header = source.read(24)
+              if name.endswith(".webp"):
+                  assert header[:4] == b"RIFF" and header[8:12] == b"WEBP", name
+              else:
+                  assert header[:8] == b"\x89PNG\r\n\x1a\n", name
+                  assert all(int.from_bytes(header[i:i+4], "big") > 1 for i in (16, 20)), name
+          for entry in manifest["files"]:
+              name = entry["name"]
+              assert entry["file"] == name + ".webp"
+              original = directory / entry["file"]
+              assert original.stat().st_size == entry["size"], name
+              original.unlink()
+              (directory / (name + ".png")).write_bytes(dummy)
+          assert len(list(directory.iterdir())) == 72
+          print(f"Pack placeholders: {len(pack)}, bundled core bytes: "
+                f"{sum((directory / name).stat().st_size for name in core):,}")
+          PYTHON
+
+      - name: Restore permanent debug keystore
+        shell: bash
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DEBUG_KEYSTORE_BASE64:-}" ]; then
+            echo "ERROR: secret DEBUG_KEYSTORE_BASE64 is not set." >&2
+            exit 1
+          fi
+          mkdir -p "$HOME/.android"
+          printf '%s' "$DEBUG_KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/debug.keystore"
+          echo "keystore restored: $(stat -c '%s bytes' "$HOME/.android/debug.keystore")"
+          # Fail fast if the restored keystore is not the permanent key.
+          EXPECTED_SHA256="152ff838d5f3548f74e6ce42e793a012bee715db9fc3a20af198b0547c5eaffc"
+          KEYTOOL="$(command -v keytool || echo "$JAVA_HOME/bin/keytool")"
+          RESTORED_SHA256="$("$KEYTOOL" -list -v \
+            -keystore "$HOME/.android/debug.keystore" \
+            -storepass android -alias androiddebugkey \
+            | grep -m 1 'SHA256:' \
+            | sed 's/.*SHA256: *//' | tr -d ':' | tr 'A-F' 'a-f')"
+          echo "restored keystore certificate SHA-256: $RESTORED_SHA256"
+          if [ "$RESTORED_SHA256" != "$EXPECTED_SHA256" ]; then
+            echo "ERROR: restored keystore is not the permanent key." >&2
+            echo "  expected: $EXPECTED_SHA256" >&2
+            echo "  actual:   $RESTORED_SHA256" >&2
+            exit 1
+          fi
+          # Hand the restored keystore path to the build step (round 2):
+          # AGP's default debug signing does not pick this file up on the
+          # runner, so the path is passed explicitly.
+          echo "PERMANENT_KEYSTORE_PATH=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"
+          echo "PERMANENT_KEYSTORE_PATH exported for the build step"
+
+      - name: Prepare CI signing override (init script)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ci-signing"
+          cat > "$RUNNER_TEMP/ci-signing/permanent-debug-signing.init.gradle" <<'GRADLE_EOF'
+          // CI only (sub 1976, round 2): point AGP's built-in debug signing
+          // config at the permanent keystore restored by the workflow.
+          // Local builds never use this script (and never use Gradle at
+          // all: build-manual.sh signs with apksigner + repo-root keystore).
+          allprojects { proj ->
+              proj.afterEvaluate {
+                  def androidExt = proj.extensions.findByName('android')
+                  if (androidExt != null) {
+                      def debugConfig = androidExt.signingConfigs.findByName('debug')
+                      if (debugConfig != null) {
+                          def keystorePath = System.getProperty('PERMANENT_KEYSTORE_PATH')
+                          if (keystorePath == null || keystorePath.isEmpty()) {
+                              keystorePath = System.getenv('PERMANENT_KEYSTORE_PATH')
+                          }
+                          println "ci-signing: AGP default debug storeFile = ${debugConfig.storeFile}"
+                          if (keystorePath != null && !keystorePath.isEmpty()) {
+                              debugConfig.storeFile = new File(keystorePath)
+                              debugConfig.storePassword = 'android'
+                              debugConfig.keyAlias = 'androiddebugkey'
+                              debugConfig.keyPassword = 'android'
+                              println "ci-signing: debug storeFile overridden -> ${debugConfig.storeFile}"
+                          } else {
+                              println 'ci-signing: PERMANENT_KEYSTORE_PATH not set; leaving default debug signing'
+                          }
+                      }
+                  }
+              }
+          }
+          GRADLE_EOF
+          echo "init script written: $RUNNER_TEMP/ci-signing/permanent-debug-signing.init.gradle"
+
+      - name: Build signed debug APK
+        working-directory: app
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${PERMANENT_KEYSTORE_PATH:-}" ]; then
+            echo "ERROR: PERMANENT_KEYSTORE_PATH is not set (restore step did not publish it)." >&2
+            exit 1
+          fi
+          echo "HOME=$HOME"
+          echo "ANDROID_USER_HOME=${ANDROID_USER_HOME:-<unset>}"
+          echo "PERMANENT_KEYSTORE_PATH=$PERMANENT_KEYSTORE_PATH"
+          ls -la "$HOME/.android/" || true
+          gradle :app:testDebugUnitTest :app:assembleDebug --stacktrace \
+            -I "$RUNNER_TEMP/ci-signing/permanent-debug-signing.init.gradle" \
+            -DPERMANENT_KEYSTORE_PATH="$PERMANENT_KEYSTORE_PATH"
+
+      - name: Verify signing certificate fingerprint
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(ls app/app/build/outputs/apk/debug/*.apk | head -n 1)"
+          echo "Final APK: $APK ($(stat -c '%s bytes' "$APK"))"
+          APKSIGNER="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)"
+          "$APKSIGNER" verify --print-certs "$APK" | tee /tmp/certs.txt
+          # v4.0.9: print the installed-app identity so an in-place update
+          # (same application ID, same certificate, higher versionCode) can be
+          # checked from the log.
+          AAPT="$(ls "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -n 1)"
+          "$AAPT" dump badging "$APK" | grep -E "^(package|launchable-activity):"
+          EXPECTED_SHA256="152ff838d5f3548f74e6ce42e793a012bee715db9fc3a20af198b0547c5eaffc"
+          ACTUAL_SHA256="$(grep -E 'certificate SHA-256 digest' /tmp/certs.txt | head -n 1 | sed 's/^.*digest: *//' | tr -d '[:space:]')"
+          {
+            echo "## Signing certificate"
+            echo ""
+            echo "- APK: \`$APK\`"
+            grep -E "certificate SHA-256 digest|certificate SHA-1 digest" /tmp/certs.txt | sed 's/^/- /'
+            echo ""
+            echo "Expected SHA-256 (permanent key): $EXPECTED_SHA256"
+            if [ "$ACTUAL_SHA256" = "$EXPECTED_SHA256" ]; then
+              echo ""
+              echo "Fingerprint check: OK (matches the permanent key)"
+            else
+              echo ""
+              echo "Fingerprint check: **MISMATCH** — this APK cannot be installed over the current app."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$ACTUAL_SHA256" != "$EXPECTED_SHA256" ]; then
+            echo "ERROR: APK signing certificate is not the permanent key." >&2
+            echo "  expected: $EXPECTED_SHA256" >&2
+            echo "  actual:   $ACTUAL_SHA256" >&2
+            exit 1
+          fi
+          echo "signing certificate fingerprint verified: $ACTUAL_SHA256"
+
+      - name: Upload signed APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mascot-overlay-signed
+          path: app/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+
+  publish-apk:
+    if: ${{ inputs.publish_apk && !inputs.publish_600_assets }}
+    needs: build-release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: mascot-overlay-signed
+          path: /tmp/signed
+
+      - name: Publish the signed APK
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^versionName=//p' version.properties)"
+          version_code="$(sed -n 's/^versionCode=//p' version.properties)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$version_code" =~ ^[0-9]+$ ]]
+          tag="v$version"
+          flat="${version//./}"
+          apks=(/tmp/signed/*.apk)
+          [[ ${#apks[@]} -eq 1 && -f "${apks[0]}" ]]
+          aapt="$(ls "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -n 1)"
+          metadata="$("$aapt" dump badging "${apks[0]}")"
+          [[ "$metadata" == *"versionCode='$version_code' versionName='$version'"* ]]
+          apk="/tmp/mascot_overlay_v$flat.apk"
+          cp "${apks[0]}" "$apk"
+          # Fixed-name copy so external pages can link to
+          # releases/latest/download/mascot_overlay_latest.apk and always
+          # get the newest release without editing the link (sub 3625).
+          latest_apk="/tmp/mascot_overlay_latest.apk"
+          cp "${apks[0]}" "$latest_apk"
+          cmp "$apk" "$latest_apk"
+          notes=(--generate-notes)
+          if [[ -f "docs/delivery_v$flat.md" ]]; then
+            notes=(--notes-file "docs/delivery_v$flat.md")
+          fi
+          gh release create "$tag" "$apk" "$latest_apk" --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "$tag" "${notes[@]}"
