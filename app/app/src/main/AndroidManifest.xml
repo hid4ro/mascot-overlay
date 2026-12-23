@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="mascot.overlay">
+
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- subtask 1961 (v3.9.43): グロー信号の中継読み取り（GET /state）に使う。 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- v3.9.80 (sub 3352): イヤホン接続時の音声クリップ自動再生。 -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- v4.0.24 (sub 5142): 画面スリープ中も聞こえる状態の新着を
+         通常再生するため。WakeLock は画面OFF＋再生可の間だけ
+         タイムアウト付きで保持し、再生中は MediaPlayer 側でも
+         部分WakeLock を持つ。電池最適化の除外は本人が設定画面
+         から選んだ時だけ要求する（深いDozeではWakeLockと
+         ネットワークが無視されるため）。 -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- v3.9.85 (sub 3384): Android 16+ のライブ通知（昇格通知）。非ランタイム権限。 -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+    <!-- v2.1: 対象アプリが前面にある間だけマスコットを隠すための使用状況アクセス。
+         特殊アクセス（設定画面から手動許可）。未許可の場合は当該機能だけが無効になる。 -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+    <!-- v4.0.0 (sub 3679): ドライブモードの走行確定・速度判定だけに使う任意権限。
+         無くても手動ONで動く。座標は端末内だけで使い中継へ送らない。 -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@drawable/mascot_still"
+        android:label="みゅーちゃん常駐"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.Light">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <receiver
+            android:name=".ResidentRestartReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".IntercomBootstrapReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.bluetooth.device.action.ACL_CONNECTED" />
+                <action android:name="android.bluetooth.device.action.ACL_DISCONNECTED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- v3.5.2: CopyRelayActivity / FreeInputActivity / AutoSendService は
+             機能削除に伴い宣言も除去した（仕様書 §36）。 -->
+
+        <service
+            android:name=".MascotService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse|mediaPlayback|location">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="ホーム画面にマスコットを常駐表示し、指定アプリの通知を吹き出しで表示するため" />
+        </service>
+
+        <!-- v3.7.0: 画面コンテンツ自動回避（仕様書 §53）。他アプリの操作要素
+             （ボタン・入力欄）の矩形だけを検出し、小窓（吹き出し・ステータス）
+             の配置計算へ渡す。テキスト内容は収集・保存しない。有効化は
+             ユーザーがユーザー補助設定で明示的に行う必要があり、アプリ内
+             設定（初期値 OFF）が ON の間だけ走査する。 -->
+        <service
+            android:name=".ScreenAvoidanceService"
+            android:exported="true"
+            android:label="みゅーちゃん常駐 画面回避"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/screen_avoidance_service" />
+        </service>
+
+        <service
+            android:name=".SpeechListener"
+            android:exported="true"
+            android:label="みゅーちゃん常駐 通知リスナー"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+    </application>
+
+</manifest>
