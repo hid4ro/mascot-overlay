@@ -1,0 +1,51 @@
+# ==== Signing keys & local config: NEVER commit ====
+*.keystore
+*.jks
+key.properties
+local.properties
+
+# ==== Build outputs ====
+*.apk
+*.aab
+*.idsig
+**/manual-build/
+.gradle/
+build/
+
+# ==== Toolchain (JDK etc. binaries) ====
+toolchain/
+
+# ==== Backups ====
+v30_backup_from_tmp/
+
+# ==== Large media / binary assets ====
+animation_assets/
+*.webp
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.mp4
+*.jar
+*.dex
+*.class
+*.zip
+*.bin
+*.lock
+
+# ==== Binary data / caches in work dirs ====
+__pycache__/
+*.pyc
+*.npy
+*.pre_defringe
+*.pre_face
+*.log
+
+# ==== Work-dir scratch data (docs .md/.py are kept) ====
+*_work/**/*.json
+*_work/**/*.txt
+spot_anim/**/*.json
+
+# ==== Snapshot sync records ====
+*.muse-github-snapshot-sync.json
+*.muse-github-snapshot-sync.json.tmp-*
