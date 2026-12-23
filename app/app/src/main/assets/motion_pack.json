@@ -1,0 +1,428 @@
+{
+ "source": "GitHub pre-release (600x599 assets, stored zip, read per file with HTTP Range)",
+ "url": "https://github.com/hid4ro/mascot-overlay/releases/download/motion-assets-600-v3973/motion-assets-600.zip",
+ "zipSize": 396259540,
+ "zipSha256": "79505de192b6cf2b6438b4a5ff61dcfb78d98976294870b6b8630bee7cdcfeb5",
+ "files": [
+  {
+   "name": "anim_browser_read",
+   "file": "anim_browser_read.webp",
+   "size": 7689990,
+   "sha256": "010d9795d37e890ee14392e23b02d3a1a740a3e0c79525280748aab79bcf11d5",
+   "offset": 52
+  },
+  {
+   "name": "anim_browser_scroll",
+   "file": "anim_browser_scroll.webp",
+   "size": 7852166,
+   "sha256": "cc2dc1c5a4d68dc40fa43f13384fe90929229f2d5cfa3856933a01e48ddf5968",
+   "offset": 7690096
+  },
+  {
+   "name": "anim_browser_swipe",
+   "file": "anim_browser_swipe.webp",
+   "size": 7423686,
+   "sha256": "30bc3e8ef3e9b71531d5dfabfc39a2401dc74187898052e035563b52592dc6bc",
+   "offset": 15542315
+  },
+  {
+   "name": "anim_browser_tap",
+   "file": "anim_browser_tap.webp",
+   "size": 7847392,
+   "sha256": "4da9c47ce2f5dbdf4e0c6e723b9e683d16fe1d82b82fcae63c288408381d8a6e",
+   "offset": 22966052
+  },
+  {
+   "name": "anim_browser_typing",
+   "file": "anim_browser_typing.webp",
+   "size": 7265638,
+   "sha256": "ea428878e646f151c958573c31e9f121a03e2fa10ed31b0b8c925e551cfe9f55",
+   "offset": 30813498
+  },
+  {
+   "name": "anim_browser_wait",
+   "file": "anim_browser_wait.webp",
+   "size": 7794646,
+   "sha256": "698a6bbe2c9ea3baf4bc0a451808210b67604d7611d765f9428d26776bf2355a",
+   "offset": 38079188
+  },
+  {
+   "name": "anim_browser_wait2",
+   "file": "anim_browser_wait2.webp",
+   "size": 7769770,
+   "sha256": "ddf87cbdec0b1c6974c68fcc4e6c848369c8cde33873b5b3cff60f054bfd02a4",
+   "offset": 45873887
+  },
+  {
+   "name": "anim_cat_battery",
+   "file": "anim_cat_battery.webp",
+   "size": 6360958,
+   "sha256": "65b82f90fff7f6b6d866e6e13378302f508f494c0ff1f8f0dcf717e2b12e0549",
+   "offset": 53643708
+  },
+  {
+   "name": "anim_cat_browser",
+   "file": "anim_cat_browser.webp",
+   "size": 7846496,
+   "sha256": "04328db37c655a6c9f9bbd5c23358256d1ffb755cd1202ef0e70fbabad0bf944",
+   "offset": 60004717
+  },
+  {
+   "name": "anim_cat_cheer",
+   "file": "anim_cat_cheer.webp",
+   "size": 7927904,
+   "sha256": "f1e2080291fcae02c2bddc7729517e6b6bf7712ae6b2b7a7b6a951b193b3294f",
+   "offset": 67851262
+  },
+  {
+   "name": "anim_cat_delivery",
+   "file": "anim_cat_delivery.webp",
+   "size": 6671342,
+   "sha256": "1e75eed67bc829a528652f7bba04796b4825f0e7302078a7a86d795fb3fc4f2e",
+   "offset": 75779218
+  },
+  {
+   "name": "anim_cat_departure",
+   "file": "anim_cat_departure.webp",
+   "size": 6777512,
+   "sha256": "d316ad17c7a464ce9ca568b65f77f474436b74e3f5e9d5bd223d474c50c5824a",
+   "offset": 82450613
+  },
+  {
+   "name": "anim_cat_mail",
+   "file": "anim_cat_mail.webp",
+   "size": 7042000,
+   "sha256": "d84cb98a64652dd54634f3f5b00fc7e9e1421da71c6afd3d32f7663445859d4a",
+   "offset": 89228173
+  },
+  {
+   "name": "anim_cat_news",
+   "file": "anim_cat_news.webp",
+   "size": 7047798,
+   "sha256": "e0fdd50e7e7dc8c06472c14c8c964037ff40ae2c5c99342bf0559c3dccb3f31b",
+   "offset": 96270221
+  },
+  {
+   "name": "anim_cat_spot",
+   "file": "anim_cat_spot.webp",
+   "size": 7432172,
+   "sha256": "46bdd1a29cc060a679b43155d67ef819161f776457533f309f7dabfdc7cc06a7",
+   "offset": 103318067
+  },
+  {
+   "name": "anim_cat_transfer",
+   "file": "anim_cat_transfer.webp",
+   "size": 7033350,
+   "sha256": "aa8fd75c8e6e1d41ec39afe2f2b0e718483dc63c4784cf0053c2f322b9b33d52",
+   "offset": 110750291
+  },
+  {
+   "name": "anim_cat_trivia",
+   "file": "anim_cat_trivia.webp",
+   "size": 7773018,
+   "sha256": "1ef5c5d63a538a855976bbc2139a2e66056a3f4920fb01a4e754898b8bc17c08",
+   "offset": 117783691
+  },
+  {
+   "name": "anim_cat_visit",
+   "file": "anim_cat_visit.webp",
+   "size": 8127540,
+   "sha256": "3aa610db31e862b2dbdb144fa3b65ed19b582d94a50f104b9315ddd0089d393c",
+   "offset": 125556758
+  },
+  {
+   "name": "anim_cat_visit2",
+   "file": "anim_cat_visit2.webp",
+   "size": 7668468,
+   "sha256": "a619306da80cdc6ff538bf4c6cee27da9df813c983580e73cb3934219bbd4e28",
+   "offset": 133684348
+  },
+  {
+   "name": "anim_cat_wake",
+   "file": "anim_cat_wake.webp",
+   "size": 6869214,
+   "sha256": "f7e01e528a92b53316e4fb41ec76219dc1c9214338b678f32d4a109aa72c8213",
+   "offset": 141352864
+  },
+  {
+   "name": "anim_drag_release_flail6_edit",
+   "file": "anim_drag_release_flail6_edit.webp",
+   "size": 1012348,
+   "sha256": "fdd8bc21b55b02408bf9a6eca4bdbd43d0fa903fdf4584a58f6f24fd4143042a",
+   "offset": 153589265
+  },
+  {
+   "name": "anim_drag_release_tail7_edit",
+   "file": "anim_drag_release_tail7_edit.webp",
+   "size": 1637486,
+   "sha256": "3d07b41adbd5564f3e9718d0dedf220c25aac361a8e10680aba1f62bc07b230f",
+   "offset": 158063844
+  },
+  {
+   "name": "anim_drag_release_tail7_gen",
+   "file": "anim_drag_release_tail7_gen.webp",
+   "size": 1492034,
+   "sha256": "d033206b5f063267acb1a18581d8de58019e689c49825527139d2ffddfd357cd",
+   "offset": 159701392
+  },
+  {
+   "name": "anim_drag_release_take5",
+   "file": "anim_drag_release_take5.webp",
+   "size": 1619282,
+   "sha256": "75faf25d70876f39ef19d322333ad0398d3219edfa0fa581154837829cb75db9",
+   "offset": 162536894
+  },
+  {
+   "name": "anim_drag_release_tuck2_edit",
+   "file": "anim_drag_release_tuck2_edit.webp",
+   "size": 2577440,
+   "sha256": "ff7150318367155a3c9483ec83e9c553692de3f901c46396181e493f9f122199",
+   "offset": 168216219
+  },
+  {
+   "name": "anim_drag_release_tuck2_gen",
+   "file": "anim_drag_release_tuck2_gen.webp",
+   "size": 2422902,
+   "sha256": "ee853c6a777173bb2aff76d8c96f11ae1cef7b617b32e5a41e0be5255646c5c2",
+   "offset": 170793721
+  },
+  {
+   "name": "anim_idle_earalt",
+   "file": "anim_idle_earalt.webp",
+   "size": 7181158,
+   "sha256": "f15a3816b761b0525ded1ce7b3d2af5ce43b6871808a4dd6838baa1ba2deaeb0",
+   "offset": 175566502
+  },
+  {
+   "name": "anim_idle_earalt2",
+   "file": "anim_idle_earalt2.webp",
+   "size": 788236,
+   "sha256": "502148107954780d0078916e6451125f806b235873794b5539302b80da543a9d",
+   "offset": 182747712
+  },
+  {
+   "name": "anim_idle_eartilt",
+   "file": "anim_idle_eartilt.webp",
+   "size": 7408602,
+   "sha256": "af8f8f59943aab36dd69e1fbda38b9bf210b823e0c346e8cf2de02cea6855bed",
+   "offset": 183536000
+  },
+  {
+   "name": "anim_idle_frontpaw_choichoi",
+   "file": "anim_idle_frontpaw_choichoi.webp",
+   "size": 7481848,
+   "sha256": "1b22a744fd28ad49c6198b92679cc0cd1a50a29b133297d0e927892b8a7b194a",
+   "offset": 190944664
+  },
+  {
+   "name": "anim_idle_frontpaw_stretch",
+   "file": "anim_idle_frontpaw_stretch.webp",
+   "size": 7268514,
+   "sha256": "0fb85ee99f9e8965c9e47e83df63b1b0b5518439d62d113741653ca07efcd96d",
+   "offset": 198426573
+  },
+  {
+   "name": "anim_idle_look",
+   "file": "anim_idle_look.webp",
+   "size": 7130068,
+   "sha256": "ec6a9a13acac2aafec2852cef269e32b690f36b84ed600afaf15f3b921ceba9f",
+   "offset": 205695136
+  },
+  {
+   "name": "anim_idle_look2",
+   "file": "anim_idle_look2.webp",
+   "size": 766324,
+   "sha256": "abda65598e2beae4100c05da8c932d5201b14442d4377ac2508b369582bb3a51",
+   "offset": 212825254
+  },
+  {
+   "name": "anim_idle_paw",
+   "file": "anim_idle_paw.webp",
+   "size": 7645816,
+   "sha256": "cffa55face071d2e50ff9cf6fcdda265b037fd9406c25fac3f21538b4dd0204c",
+   "offset": 219537681
+  },
+  {
+   "name": "anim_idle_paw2",
+   "file": "anim_idle_paw2.webp",
+   "size": 680644,
+   "sha256": "ee4625d8b80e6ccf5e6351671998b312440ab929f394dab6c53514d2a93467da",
+   "offset": 227183546
+  },
+  {
+   "name": "anim_idle_sniff",
+   "file": "anim_idle_sniff.webp",
+   "size": 6966016,
+   "sha256": "26ea5a90f72e4bd2d2fa1c41747be15ab29b387ee9747a50ff8ee59938124848",
+   "offset": 227864240
+  },
+  {
+   "name": "anim_idle_sniff2",
+   "file": "anim_idle_sniff2.webp",
+   "size": 751152,
+   "sha256": "2e912d264b60bffcc6ff782c75bfcf7f56a08a5d7b1660a8996618a63d810172",
+   "offset": 234830307
+  },
+  {
+   "name": "anim_idle_tailsway",
+   "file": "anim_idle_tailsway.webp",
+   "size": 7663392,
+   "sha256": "edd617ec718cd139f7823e91f7a7bd9608e0a8609fda55480d81dc69d6d47bd7",
+   "offset": 235581512
+  },
+  {
+   "name": "anim_idle_tailsway2",
+   "file": "anim_idle_tailsway2.webp",
+   "size": 913618,
+   "sha256": "5550d9241d903fba3a78788b16f5005cb88d021f3b75b8bbff1691472749add1",
+   "offset": 243244958
+  },
+  {
+   "name": "anim_idle_tailtap",
+   "file": "anim_idle_tailtap.webp",
+   "size": 7678914,
+   "sha256": "408c84562e1e16373dc6d72a14509696a1127db19ed074bd18a534aa6d33a22c",
+   "offset": 244158628
+  },
+  {
+   "name": "anim_idle_yawn",
+   "file": "anim_idle_yawn.webp",
+   "size": 7635920,
+   "sha256": "bccf5a83e36689edd44c3da1c32b0c9910eb69f7446faeee32700a5e0b4f8e80",
+   "offset": 251837591
+  },
+  {
+   "name": "anim_msg_normal1",
+   "file": "anim_msg_normal1.webp",
+   "size": 6878468,
+   "sha256": "bdefcbc52d3656ed08d5fb043feedc92c61b71268ee7d55d1e0c6d7db734f71b",
+   "offset": 259473562
+  },
+  {
+   "name": "anim_msg_normal2",
+   "file": "anim_msg_normal2.webp",
+   "size": 7233074,
+   "sha256": "7d100932da9aada35650e8898e68ac06312c495df6a56709d985a0676397f390",
+   "offset": 266352081
+  },
+  {
+   "name": "anim_msg_normal3",
+   "file": "anim_msg_normal3.webp",
+   "size": 7657938,
+   "sha256": "bcc419e6ba9c484b869c3267bc43d7002b60186ff759f012e2b3d8b797f8f35a",
+   "offset": 273585206
+  },
+  {
+   "name": "anim_msg_normal4",
+   "file": "anim_msg_normal4.webp",
+   "size": 7645578,
+   "sha256": "da1450ffbcfed91e2f79bd6bafeb747c6ef63d1a6a5176e9bc3c57abab016423",
+   "offset": 281243195
+  },
+  {
+   "name": "anim_msg_normal5",
+   "file": "anim_msg_normal5.webp",
+   "size": 7100138,
+   "sha256": "4819bd343ae17a77a282c4f6c3b50bbd3c7ad0c08c6ee6507fdee68a96271903",
+   "offset": 288888824
+  },
+  {
+   "name": "anim_msg_normal6",
+   "file": "anim_msg_normal6.webp",
+   "size": 6911344,
+   "sha256": "2a81044f1c918514ed2640d4749b83e0ef3677871b9485046b89346a229e473c",
+   "offset": 295989013
+  },
+  {
+   "name": "anim_msg_normal7",
+   "file": "anim_msg_normal7.webp",
+   "size": 7055318,
+   "sha256": "34b7bc4e1bc976b885cc2575e4ed0e6fad9cc0d63f20a385145d2552e3d015ac",
+   "offset": 302900408
+  },
+  {
+   "name": "anim_msg_normal8",
+   "file": "anim_msg_normal8.webp",
+   "size": 7554002,
+   "sha256": "5fb0fad6453726cd9840d78801f2435c8d2450a64284d32d86c45437debd9cfe",
+   "offset": 309955777
+  },
+  {
+   "name": "anim_msg_normal9",
+   "file": "anim_msg_normal9.webp",
+   "size": 7130284,
+   "sha256": "bbfe684915174bd46e3b134df953e0d9593782ba434e3c19905eef90db46fa9c",
+   "offset": 317509830
+  },
+  {
+   "name": "anim_wait_reach",
+   "file": "anim_wait_reach.webp",
+   "size": 4500488,
+   "sha256": "fe51e986cf0718ad8caf7a2cc6e1c00e779deb6d460f0c92e6d8dcf824077687",
+   "offset": 324640164
+  },
+  {
+   "name": "anim_work_check",
+   "file": "anim_work_check.webp",
+   "size": 7548144,
+   "sha256": "945926e07cc8a5afa574145008e7eda2582107749a532c52f00f9771a4db8f5f",
+   "offset": 329140702
+  },
+  {
+   "name": "anim_work_focus",
+   "file": "anim_work_focus.webp",
+   "size": 7220550,
+   "sha256": "3a9f26808d992c53fd94d370c6034006ee05b75c43fd62d5ed443601a2144051",
+   "offset": 336688896
+  },
+  {
+   "name": "anim_work_main",
+   "file": "anim_work_main.webp",
+   "size": 7539438,
+   "sha256": "65198446fb017d0726c4f5d33bd62aafdc1ead6111cedb0598bce397d43324be",
+   "offset": 343909495
+  },
+  {
+   "name": "anim_work_patapata",
+   "file": "anim_work_patapata.webp",
+   "size": 7425850,
+   "sha256": "4fa0ab89b978e9aeac1dfdf9645659bd0b31715d8001556489bb9727ef3bf1b1",
+   "offset": 351448986
+  },
+  {
+   "name": "anim_work_read",
+   "file": "anim_work_read.webp",
+   "size": 7058522,
+   "sha256": "4a5abc4e09afa18aabc891d9c75d3c06394fc0939c838ef2ff4217d79a1d6106",
+   "offset": 358874885
+  },
+  {
+   "name": "anim_work_scan",
+   "file": "anim_work_scan.webp",
+   "size": 7512652,
+   "sha256": "7a227c80035fe1bdfa31c54d390ae3c72242c7efe74823afbc3375f4e98346a0",
+   "offset": 365933456
+  },
+  {
+   "name": "anim_work_tailgaze",
+   "file": "anim_work_tailgaze.webp",
+   "size": 7016050,
+   "sha256": "5ceae552aa04dd64294ee06941cd09572e6eaa4ce9585920422016cfd53dfcb7",
+   "offset": 373446161
+  },
+  {
+   "name": "anim_work_tap",
+   "file": "anim_work_tap.webp",
+   "size": 7740556,
+   "sha256": "c1d3274f99eea9d2977f7775969230768336eeb24edf432215ba2983f5455ded",
+   "offset": 380462259
+  },
+  {
+   "name": "anim_work_think",
+   "file": "anim_work_think.webp",
+   "size": 7833732,
+   "sha256": "66ed507bca584d75a9bcaf601a928badef04c37750a66b14f0c375e19c199776",
+   "offset": 388202865
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v3.7.0: 画面コンテンツ自動回避（仕様書 §53）用のユーザー補助サービス定義。
+     検出するのは操作要素（ボタン・入力欄）の矩形だけで、テキスト内容は
+     収集・保存しない。設定トグル（初期値 OFF）が ON の間だけ走査する。 -->
+<!-- v3.9.63 (sub 2206): 吹き出しのタップ転送にジェスチャー送出を使う。 -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged|typeWindowsChanged|typeViewScrolled"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagRetrieveInteractiveWindows"
+    android:canPerformGestures="true"
+    android:canRetrieveWindowContent="true"
+    android:description="@string/screen_avoidance_description" />
