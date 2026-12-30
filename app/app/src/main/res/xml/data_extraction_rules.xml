@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="relay_credentials.xml" />
+        <exclude domain="sharedpref" path="intercom_preferences.xml" />
+        <exclude domain="file" path="intercom/" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="relay_credentials.xml" />
+        <exclude domain="sharedpref" path="intercom_preferences.xml" />
+        <exclude domain="file" path="intercom/" />
+    </device-transfer>
+</data-extraction-rules>
